@@ -1,36 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gigant nekretnine
 
-## Getting Started
+Next.js App Router project for Gigant property listings. The initial setup includes the Supabase table/search API and an importer for Gigant's public WordPress listings.
 
-First, run the development server:
+## Data source
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+The source is `https://gigant.ba/wp-json/wp/v2/property`. It is a public WordPress REST endpoint. At setup time it reported 26 published properties and exposed listing title, description, permalink, image gallery, price and area through the `meta_box` field. The importer keeps source IDs and URLs so records can be refreshed without duplicates.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Copy `.env.example` to `.env.local`. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` from Supabase Project Settings → API. Keep the service role key private; it is used only by the importer.
+2. Apply `supabase/migrations/20261122000000_create_properties.sql` in the Supabase SQL editor or with the Supabase CLI.
+3. Run `npm run sync:listings` to import/update the public listings.
+4. Run `npm run dev` and search through `/api/properties?q=Otoka&minPrice=100000&maxArea=80`. Supported filters are `q`, `location`, `type`, `status`, `minPrice`, `maxPrice`, `minArea`, `maxArea`, `page`, and `perPage` (maximum 48).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The service role key is only used by the server-side importer and must never use a `NEXT_PUBLIC_` variable. Public reads use the anon key and the table's read policy. The frontend follows the extracted reference screenshots and GIFs; a separate `DESIGN_SPEC.md` was not included.
 
-## Learn More
+## Pages and preview
 
-To learn more about Next.js, take a look at the following resources:
+The reference screenshots and interaction GIFs from both shared FIND archives are extracted to `/Users/fedaslomovic/OpenBot/Shared/Gigant-reference-inputs`. Their structure informed the Gigant-branded home page, shared navigation, search/catalog with filters and map/list switch, listing details, and related editorial pages. The catalog and detail pages display an explicit empty state until Supabase is configured and listings are synchronized.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run `npm run dev` and open [http://localhost:3000](http://localhost:3000). Main routes: `/`, `/nekretnine`, `/nekretnine/[slug]`, `/naselja`, `/agenti`, `/usluge`, `/o-nama`, `/pridruzi-se`, `/blog`, and `/kontakt`.
