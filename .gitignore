@@ -7,3 +7,12 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+
+dist
+build
+.env*
+!.env.example
+*.log
+.DS_Store
+tsconfig.tsbuildinfo
+.checkpoints/
